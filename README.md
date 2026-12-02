@@ -1,2 +1,52 @@
-# career-assistant
-career-assistant
+# AI Career Assistant
+
+A local, bilingual (English/Spanish) app to manage master CVs, tailor them to job offers while
+keeping the original ATS-friendly format, track applications and prepare interviews.
+
+Everything runs on your own computer. Your CVs, database and generated files stay in the
+`data/` folder next to this file, which is never uploaded to GitHub. Only AI requests (from Phase 2)
+go over the internet.
+
+## Uso en Windows (español)
+
+1. Instala Python 3.11 o superior desde https://www.python.org/downloads/ (marca **Add python.exe to PATH**).
+2. Copia esta carpeta en `C:\Users\<tu usuario>\Documents\CV projects`.
+3. Haz doble clic en **install.bat** (solo la primera vez).
+4. Haz doble clic en **start.bat**. Se abre el navegador con la app. Deja la ventana negra abierta mientras la usas.
+
+## Usage (English)
+
+1. Install Python 3.11+ (tick "Add python.exe to PATH").
+2. Double-click `install.bat` once, then `start.bat` every time.
+3. The app opens at http://127.0.0.1:8765 and only listens on this computer.
+
+## Status
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 1. Foundation | Screens (EN/ES), local login, database, master CV upload, paragraph map, profile | Done |
+| 2. Job application intelligence | Job fit analysis, tailored CV (DOCX + PDF via Word) | Next |
+| 3. Interview preparation | Pitches, Q&A, simulator, B1 English practice | Planned |
+| 4. Application management | Tracker with 10 statuses, document history | Planned |
+| 5. Testing and deployment | End-to-end tests, installer | Planned |
+
+## How it works
+
+- `backend/` – Python (FastAPI). SQLite database at `data/career.db`; master CVs in `data/masters/`.
+  - Master CVs are stored read-only with a SHA-256 checksum. The database refuses to delete a master
+    or swap its file; replacing one archives the old row.
+  - `app/cv_map.py` labels every paragraph of the DOCX (name, summary, skill group, job, bullet…).
+    Later phases write tailored text back into those exact paragraphs, so the layout is preserved.
+  - `app/profile.py` pairs the English and Spanish paragraphs into one profile item per fact.
+    Every edit is kept in history.
+- `frontend/` – React + TypeScript + Tailwind. `npm run build` writes the screens into
+  `backend/app/static`, which is committed so the app runs with Python only.
+
+## Development
+
+```bash
+cd backend && python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+python -m pytest            # backend tests
+python -m app               # run the app on http://127.0.0.1:8765
+cd ../frontend && npm install && npm run dev   # screens with hot reload (proxies /api)
+```

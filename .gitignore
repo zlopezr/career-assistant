@@ -1,0 +1,11 @@
+# Local data: CVs, database, generated files. Never commit personal documents.
+data/
+*.db
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
