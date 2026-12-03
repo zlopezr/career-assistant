@@ -8,6 +8,10 @@ import Dashboard from "./pages/Dashboard";
 import ProfilePage from "./pages/ProfilePage";
 import SettingsPage from "./pages/SettingsPage";
 import ComingSoon from "./pages/ComingSoon";
+import NewApplication from "./pages/NewApplication";
+import ApplicationsPage from "./pages/ApplicationsPage";
+import ApplicationDetail from "./pages/ApplicationDetail";
+import ResumePage from "./pages/ResumePage";
 
 type Session = {
   user: User;
@@ -67,8 +71,10 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/new" element={<ComingSoon titleKey="nav.newApplication" textKey="soon.newApplication" />} />
-          <Route path="/applications" element={<ComingSoon titleKey="nav.applications" textKey="soon.applications" />} />
+          <Route path="/new" element={<NewApplication />} />
+          <Route path="/applications" element={<ApplicationsPage />} />
+          <Route path="/applications/:id" element={<ApplicationDetail />} />
+          <Route path="/resumes/:id" element={<ResumePage />} />
           <Route path="/coach" element={<ComingSoon titleKey="nav.coach" textKey="soon.coach" />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

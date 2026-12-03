@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { api, type Settings } from "../api";
+import { api, type AiStatus, type Settings } from "../api";
 import { useSession } from "../App";
 import ErrorBox, { errorCode } from "../components/ErrorBox";
 
@@ -12,6 +12,42 @@ export default function SettingsPage() {
   const [pw, setPw] = useState({ current_password: "", new_password: "" });
   const [pwMsg, setPwMsg] = useState<string | null>(null);
   const [pwError, setPwError] = useState<string | null>(null);
+
+  const [ai, setAi] = useState<AiStatus | null>(null);
+  const [key, setKey] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMsg, setAiMsg] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.get<AiStatus>("/api/ai/status").then(setAi).catch(() => undefined);
+  }, []);
+
+  async function aiAction(fn: () => Promise<void>) {
+    setAiBusy(true);
+    setAiMsg(null);
+    setAiError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setAiError(errorCode(e));
+    } finally {
+      setAiBusy(false);
+    }
+  }
+  const saveKey = (e: FormEvent) => {
+    e.preventDefault();
+    aiAction(async () => {
+      setAi(await api.put<AiStatus>("/api/ai/key", { api_key: key }));
+      setKey("");
+      setAiMsg(t("ai.saved"));
+    });
+  };
+  const testKey = () =>
+    aiAction(async () => {
+      await api.post("/api/ai/test");
+      setAiMsg(t("ai.works"));
+    });
 
   async function update(patch: Partial<Settings>) {
     setError(null);
@@ -67,6 +103,33 @@ export default function SettingsPage() {
         {saved && <p className="text-sm text-emerald-600">{t("settings.saved")}</p>}
         <ErrorBox code={error} />
       </section>
+
+      <form onSubmit={saveKey} className="card space-y-4">
+        <div>
+          <h2 className="font-semibold text-slate-800">{t("ai.title")}</h2>
+          <p className="mt-1 text-sm text-slate-500">{t("ai.intro")}</p>
+        </div>
+        {ai && (
+          <p className={`text-sm ${ai.configured ? "text-emerald-700" : "text-amber-700"}`}>
+            {ai.configured ? t("ai.configured", { hint: ai.key_hint }) : t("ai.notConfigured")}
+          </p>
+        )}
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">
+          <li>{t("ai.step1")} <a className="text-brand-600 hover:underline" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">console.anthropic.com</a></li>
+          <li>{t("ai.step2")}</li>
+          <li>{t("ai.step3")}</li>
+        </ol>
+        <div>
+          <label className="label" htmlFor="apikey">{t("ai.key")}</label>
+          <input id="apikey" type="password" className="input font-mono" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value)} />
+        </div>
+        {aiMsg && <p className="text-sm text-emerald-600">{aiMsg}</p>}
+        <ErrorBox code={aiError} />
+        <div className="flex flex-wrap gap-2">
+          <button className="btn-primary" disabled={aiBusy || key.trim().length < 20}>{t("ai.save")}</button>
+          <button type="button" className="btn-secondary" disabled={aiBusy || !ai?.configured} onClick={testKey}>{aiBusy ? t("app.loading") : t("ai.test")}</button>
+        </div>
+      </form>
 
       <form onSubmit={changePassword} className="card space-y-4">
         <h2 className="font-semibold text-slate-800">{t("settings.changePassword")}</h2>

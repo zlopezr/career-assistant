@@ -146,6 +146,78 @@ class ProfileItemRevision(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+# ---- Phase 2: applications, fit analysis, tailored resumes -------------------------------------
+
+APPLICATION_STATUSES = (
+    "interested",
+    "preparing_cv",
+    "applied",
+    "recruiter_contacted",
+    "interview_scheduled",
+    "technical_interview",
+    "final_interview",
+    "offer_received",
+    "rejected",
+    "withdrawn",
+)
+
+
+class Application(Base):
+    __tablename__ = "applications"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    company: Mapped[str] = mapped_column(String(300))
+    job_title: Mapped[str] = mapped_column(String(300))
+    job_description: Mapped[str] = mapped_column(Text)
+    job_description_filename: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    language: Mapped[str] = mapped_column(String(4))  # en | es | both
+    status: Mapped[str] = mapped_column(String(30), default="preparing_cv")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class FitAnalysis(Base):
+    """A job fit analysis. Re-running adds a new version; older ones are kept."""
+
+    __tablename__ = "fit_analyses"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    application_id: Mapped[int] = mapped_column(ForeignKey("applications.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    match_score: Mapped[int] = mapped_column(Integer)
+    data: Mapped[dict] = mapped_column(JSON)
+    model: Mapped[str] = mapped_column(String(100))
+    prompt_version: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ResumeVersion(Base):
+    """One version of a tailored CV for one application and language.
+
+    Append-only: edits create a new version. An approved version is locked by a database rule."""
+
+    __tablename__ = "resume_versions"
+    __table_args__ = (UniqueConstraint("application_id", "language", "version"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    application_id: Mapped[int] = mapped_column(ForeignKey("applications.id", ondelete="CASCADE"), index=True)
+    language: Mapped[str] = mapped_column(String(2))
+    version: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="draft")  # draft | approved
+    content: Mapped[dict] = mapped_column(JSON)  # tailored content keyed to master paragraphs
+    warnings: Mapped[list] = mapped_column(JSON, default=list)
+    change_notes: Mapped[list] = mapped_column(JSON, default=list)
+    source_master_id: Mapped[int] = mapped_column(ForeignKey("master_cvs.id"))
+    based_on_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    origin: Mapped[str] = mapped_column(String(10))  # ai | edit
+    docx_filename: Mapped[str] = mapped_column(String(300))
+    pdf_filename: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    pdf_error: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    prompt_version: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 def install_triggers(engine) -> None:
     """Database-level guards: a master CV row can never be deleted or have its file swapped."""
     stmts = [
@@ -159,6 +231,16 @@ def install_triggers(engine) -> None:
         BEFORE UPDATE OF stored_filename, sha256, size_bytes, language, file_type, original_filename, user_id
         ON master_cvs
         BEGIN SELECT RAISE(ABORT, 'master CV files are write-once'); END;
+        """,
+        """
+        CREATE TRIGGER IF NOT EXISTS resume_approved_locked
+        BEFORE UPDATE ON resume_versions WHEN OLD.status = 'approved'
+        BEGIN SELECT RAISE(ABORT, 'approved resume versions are locked'); END;
+        """,
+        """
+        CREATE TRIGGER IF NOT EXISTS resume_approved_no_delete
+        BEFORE DELETE ON resume_versions WHEN OLD.status = 'approved'
+        BEGIN SELECT RAISE(ABORT, 'approved resume versions cannot be deleted'); END;
         """,
     ]
     with engine.begin() as conn:
