@@ -24,3 +24,34 @@ SESSION_COOKIE = "ca_session"
 def ensure_dirs() -> None:
     for d in (DATA_DIR, MASTERS_DIR, APPLICATIONS_DIR):
         d.mkdir(parents=True, exist_ok=True)
+
+# ---- AI (Claude) ----------------------------------------------------------------------------
+ENV_FILE = PROJECT_ROOT / ".env"  # local secrets file, git-ignored
+AI_MODEL = os.environ.get("CA_AI_MODEL", "claude-opus-5-5")
+PROMPT_VERSION = "2026-12-03.2"
+
+
+def read_env_file() -> dict[str, str]:
+    values: dict[str, str] = {}
+    if ENV_FILE.exists():
+        for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, _, v = line.partition("=")
+                values[k.strip()] = v.strip().strip('"').strip("'")
+    return values
+
+
+def write_env_value(key: str, value: str) -> None:
+    values = read_env_file()
+    values[key] = value
+    ENV_FILE.write_text("".join(f"{k}={v}\n" for k, v in values.items()), encoding="utf-8")
+    try:
+        os.chmod(ENV_FILE, 0o600)
+    except OSError:
+        pass
+
+
+def anthropic_api_key() -> str | None:
+    """The key saved on this PC (.env) wins; otherwise the environment, if any."""
+    return read_env_file().get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_API_KEY") or None

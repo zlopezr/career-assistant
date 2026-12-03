@@ -4,13 +4,14 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { Icon } from "../components/Layout";
 import ErrorBox, { errorCode } from "../components/ErrorBox";
+import { StatusBadge } from "./ApplicationDetail";
 
 type Dash = {
   total_applications: number;
   in_progress: number;
   interviews_scheduled: number;
   offers: number;
-  recent_applications: unknown[];
+  recent_applications: { id: number; company: string; job_title: string; status: string; created_at: string }[];
   masters: { en: boolean; es: boolean };
   profile_built: boolean;
 };
@@ -75,7 +76,17 @@ export default function Dashboard() {
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card lg:col-span-2">
           <h2 className="mb-3 font-semibold text-slate-800">{t("dashboard.recent")}</h2>
-          <p className="text-sm text-slate-500">{t("dashboard.noRecent")}</p>
+          {d && d.recent_applications.length === 0 && <p className="text-sm text-slate-500">{t("dashboard.noRecent")}</p>}
+          <ul className="divide-y divide-slate-100">
+            {d?.recent_applications.map((a) => (
+              <li key={a.id}>
+                <Link to={`/applications/${a.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:bg-slate-50">
+                  <span><span className="font-medium text-slate-800">{a.company}</span> <span className="text-slate-500">· {a.job_title}</span></span>
+                  <StatusBadge status={a.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
         <section className="card">
           <h2 className="mb-3 font-semibold text-slate-800">{t("dashboard.quick")}</h2>

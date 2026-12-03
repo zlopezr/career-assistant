@@ -208,14 +208,21 @@ def item_history(item_id: int, user: User = Depends(current_user), db: Session =
 
 @router.get("/dashboard")
 def dashboard(user: User = Depends(current_user), db: Session = Depends(get_db)) -> dict:
-    # Application counts arrive with the tracker in Phase 4; they read zero until then.
+    from ..models import Application
+
     items = db.scalars(select(ProfileItem.id).where(ProfileItem.user_id == user.id)).all()
+    apps = db.scalars(select(Application).where(Application.user_id == user.id).order_by(Application.created_at.desc())).all()
+    closed = {"offer_received", "rejected", "withdrawn"}
+    interviews = {"interview_scheduled", "technical_interview", "final_interview"}
     return {
-        "total_applications": 0,
-        "in_progress": 0,
-        "interviews_scheduled": 0,
-        "offers": 0,
-        "recent_applications": [],
+        "total_applications": len(apps),
+        "in_progress": sum(1 for a in apps if a.status not in closed),
+        "interviews_scheduled": sum(1 for a in apps if a.status in interviews),
+        "offers": sum(1 for a in apps if a.status == "offer_received"),
+        "recent_applications": [
+            {"id": a.id, "company": a.company, "job_title": a.job_title, "status": a.status, "created_at": a.created_at.isoformat()}
+            for a in apps[:5]
+        ],
         "masters": {lang: active_master(db, user.id, lang) is not None for lang in ("en", "es")},
         "profile_built": bool(items),
     }

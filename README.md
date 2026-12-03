@@ -13,6 +13,8 @@ go over the internet.
 2. Copia esta carpeta en `C:\Users\<tu usuario>\Documents\CV projects`.
 3. Haz doble clic en **install.bat** (solo la primera vez).
 4. Haz doble clic en **start.bat**. Se abre el navegador con la app. Deja la ventana negra abierta mientras la usas.
+5. Para usar Claude, ve a **Configuración → Conexión con Claude** y pega tu clave de API. Se guarda solo en el archivo
+   `.env` de esta carpeta (nunca se sube a GitHub).
 
 ## Usage (English)
 
@@ -25,8 +27,8 @@ go over the internet.
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1. Foundation | Screens (EN/ES), local login, database, master CV upload, paragraph map, profile | Done |
-| 2. Job application intelligence | Job fit analysis, tailored CV (DOCX + PDF via Word) | Next |
-| 3. Interview preparation | Pitches, Q&A, simulator, B1 English practice | Planned |
+| 2. Job application intelligence | Job fit analysis, tailored CV (DOCX + PDF via Word), compare, edit, approve, download | Done |
+| 3. Interview preparation | Pitches, Q&A, simulator, B1 English practice | Next |
 | 4. Application management | Tracker with 10 statuses, document history | Planned |
 | 5. Testing and deployment | End-to-end tests, installer | Planned |
 
@@ -39,6 +41,14 @@ go over the internet.
     Later phases write tailored text back into those exact paragraphs, so the layout is preserved.
   - `app/profile.py` pairs the English and Spanish paragraphs into one profile item per fact.
     Every edit is kept in history.
+  - `app/ai.py` calls Claude with structured outputs (fit analysis, tailored CV). The API key lives in
+    `.env` (gitignored) and is never sent to the browser.
+  - `app/tailoring.py` ties every tailored sentence to the master paragraph it replaces and checks the
+    no-invention rules: skills can only be reordered or dropped, bullets stay in their own job, and new
+    numbers or new technical terms are flagged for review before approval.
+  - `app/docx_writer.py` writes the text into a copy of the master DOCX (fonts, bullets and spacing
+    kept) and converts it to PDF with Microsoft Word, or LibreOffice as fallback.
+  - Approved CV versions are locked in the database and their files are made read-only.
 - `frontend/` – React + TypeScript + Tailwind. `npm run build` writes the screens into
   `backend/app/static`, which is committed so the app runs with Python only.
 
