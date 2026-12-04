@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import config
 from .db import init_engine
 from .errors import AppError
-from .routers import app_routes, application_routes, auth_routes
+from .routers import app_routes, application_routes, auth_routes, job_routes
 
 log = logging.getLogger("career_assistant")
 
@@ -41,6 +41,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     app.include_router(auth_routes.router)
     app.include_router(app_routes.router)
     app.include_router(application_routes.router)
+    app.include_router(job_routes.router)
 
     # The built screens (frontend) are served from app/static.
     assets = config.STATIC_DIR / "assets"
