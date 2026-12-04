@@ -139,9 +139,13 @@ def client() -> anthropic.Anthropic:
         return anthropic.Anthropic(api_key=key)
     try:
         # Falls back to other local credentials (for example an `ant auth login` profile).
-        return anthropic.Anthropic()
+        c = anthropic.Anthropic()
     except Exception as exc:  # noqa: BLE001
         raise AppError("ai_not_configured", 400) from exc
+    if not (c.api_key or c.auth_token or getattr(c, "credentials", None)):
+        # The SDK only notices a missing key when it sends the request; say it clearly now.
+        raise AppError("ai_not_configured", 400)
+    return c
 
 
 def _call(output: type[T], system: str, user: str, effort: str = "medium") -> T:
@@ -167,9 +171,13 @@ def _call(output: type[T], system: str, user: str, effort: str = "medium") -> T:
         code = "ai_no_credit" if "credit" in msg or "billing" in msg else "ai_bad_request"
         raise AppError(code, 400, detail=str(getattr(exc, "message", ""))[:300]) from exc
     except anthropic.APIStatusError as exc:
-        raise AppError("ai_unavailable", 503) from exc
+        raise AppError("ai_unavailable", 503, detail=str(getattr(exc, "message", ""))[:300]) from exc
     except anthropic.APIConnectionError as exc:
         raise AppError("ai_offline", 503) from exc
+    except TypeError as exc:
+        if "authentication" in str(exc).lower():
+            raise AppError("ai_not_configured", 400) from exc
+        raise
     if response.stop_reason == "refusal":
         raise AppError("ai_refused", 422)
     if response.stop_reason == "max_tokens" or response.parsed_output is None:
