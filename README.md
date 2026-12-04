@@ -28,6 +28,7 @@ go over the internet.
 | --- | --- | --- |
 | 1. Foundation | Screens (EN/ES), local login, database, master CV upload, paragraph map, profile | Done |
 | 2. Job application intelligence | Job fit analysis, tailored CV (DOCX + PDF via Word), compare, edit, approve, download | Done |
+| Job search | "Find Jobs" tab: portal search links, paste offers, match %, save/discard, turn into application | Done |
 | 3. Interview preparation | Pitches, Q&A, simulator, B1 English practice | Next |
 | 4. Application management | Tracker with 10 statuses, document history | Planned |
 | 5. Testing and deployment | End-to-end tests, installer | Planned |
@@ -46,6 +47,10 @@ go over the internet.
   - `app/tailoring.py` ties every tailored sentence to the master paragraph it replaces and checks the
     no-invention rules: skills can only be reordered or dropped, bullets stay in their own job, and new
     numbers or new technical terms are flagged for review before approval.
+  - `app/jobs.py` builds search links for LinkedIn, Indeed and Workana and keeps the offers you paste
+    (job leads) with their match %. The app never reads the portals by itself: that can break and may
+    go against their terms. Turning an offer into an application copies its analysis, so Claude is not
+    called twice.
   - `app/docx_writer.py` writes the text into a copy of the master DOCX (fonts, bullets and spacing
     kept) and converts it to PDF with Microsoft Word, or LibreOffice as fallback.
   - Approved CV versions are locked in the database and their files are made read-only.

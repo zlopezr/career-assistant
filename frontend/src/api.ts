@@ -144,3 +144,25 @@ export type ResumeDetail = ResumeSummary & {
   master_id: number;
 };
 export type AiStatus = { configured: boolean; key_hint: string | null; model: string };
+
+// ---- Job search ----
+
+export type Portal = "linkedin" | "indeed" | "workana" | "other";
+export type LeadStatus = "new" | "saved" | "discarded" | "applied";
+export type JobLead = {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  portal: Portal;
+  url: string;
+  description: string;
+  status: LeadStatus;
+  match_score: number | null;
+  analysis: AnalysisData | null;
+  analyzed_at: string | null;
+  application_id: number | null;
+  created_at: string;
+  duplicate?: boolean;
+};
+export type SearchLink = { portal: Portal; url: string };

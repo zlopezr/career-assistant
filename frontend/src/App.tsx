@@ -12,6 +12,7 @@ import NewApplication from "./pages/NewApplication";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import ApplicationDetail from "./pages/ApplicationDetail";
 import ResumePage from "./pages/ResumePage";
+import JobSearchPage from "./pages/JobSearchPage";
 
 type Session = {
   user: User;
@@ -71,6 +72,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/jobs" element={<JobSearchPage />} />
           <Route path="/new" element={<NewApplication />} />
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/applications/:id" element={<ApplicationDetail />} />
