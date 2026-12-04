@@ -28,7 +28,7 @@ go over the internet.
 | --- | --- | --- |
 | 1. Foundation | Screens (EN/ES), local login, database, master CV upload, paragraph map, profile | Done |
 | 2. Job application intelligence | Job fit analysis, tailored CV (DOCX + PDF via Word), compare, edit, approve, download | Done |
-| 3. Interview preparation | Pitches, Q&A, simulator, B1 English practice | Next |
+| 3. Interview preparation | Pitches, Q&A with grounded answers, negotiation notes, typed simulator with English feedback | Done |
 | 4. Application management | Tracker with 10 statuses, document history | Planned |
 | 5. Testing and deployment | End-to-end tests, installer | Planned |
 
@@ -49,6 +49,9 @@ go over the internet.
   - `app/docx_writer.py` writes the text into a copy of the master DOCX (fonts, bullets and spacing
     kept) and converts it to PDF with Microsoft Word, or LibreOffice as fallback.
   - Approved CV versions are locked in the database and their files are made read-only.
+  - `app/coach.py` prepares interviews (introduction, likely questions with answers, questions to ask,
+    gaps, negotiation) from the profile and the job, in English and Spanish, exportable to Word, and runs
+    the typed interview simulator with feedback and English corrections at your practice level.
 - `frontend/` – React + TypeScript + Tailwind. `npm run build` writes the screens into
   `backend/app/static`, which is committed so the app runs with Python only.
 

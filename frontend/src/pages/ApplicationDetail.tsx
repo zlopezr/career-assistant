@@ -178,6 +178,15 @@ export default function ApplicationDetail() {
         )}
       </section>
 
+      {/* Interview preparation (Phase 3) */}
+      <section className="card flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold text-slate-800">{t("coach.prepTitle")}</h2>
+          <p className="text-sm text-slate-500">{t("coach.practiceIntro")}</p>
+        </div>
+        <Link to={`/applications/${app.id}/interview`} className="btn-secondary">{t("coach.open")}</Link>
+      </section>
+
       {/* Tailored CVs */}
       <section className="card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

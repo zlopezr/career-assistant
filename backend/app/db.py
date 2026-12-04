@@ -31,7 +31,7 @@ def init_engine(url: str | None = None):
         cur.close()
 
     _SessionLocal = sessionmaker(bind=_engine, autoflush=False, expire_on_commit=False)
-    from . import models  # noqa: F401  (register tables)
+    from . import coach_models, models  # noqa: F401  (register tables)
 
     Base.metadata.create_all(_engine)
     models.install_triggers(_engine)

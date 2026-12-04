@@ -144,11 +144,11 @@ def client() -> anthropic.Anthropic:
         raise AppError("ai_not_configured", 400) from exc
 
 
-def _call(output: type[T], system: str, user: str, effort: str = "medium") -> T:
+def _call(output: type[T], system: str, user: str, effort: str = "medium", max_tokens: int = 16000) -> T:
     try:
         response = client().beta.messages.parse(
             model=config.AI_MODEL,
-            max_tokens=16000,
+            max_tokens=max_tokens,  # non-streaming: keep under ~21000
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
             output_config={"effort": effort},

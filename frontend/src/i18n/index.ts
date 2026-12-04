@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { coachEn, coachErrorsEn, coachEs, coachErrorsEs } from "./coach";
 
 const en = {
   app: { name: "AI Career Assistant", signOut: "Sign out", loading: "Loading…" },
@@ -552,7 +553,10 @@ const es: typeof en = {
 };
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, es: { translation: es } },
+  resources: {
+    en: { translation: { ...en, coach: coachEn, errors: { ...en.errors, ...coachErrorsEn } } },
+    es: { translation: { ...es, coach: coachEs, errors: { ...es.errors, ...coachErrorsEs } } },
+  },
   lng: "es",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
