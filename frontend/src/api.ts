@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(public code: string, public status: number) {
+  constructor(public code: string, public status: number, public detail: string | null = null) {
     super(code);
   }
 }
@@ -18,7 +18,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
     throw new ApiError("network", 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.code || "unexpected", res.status);
+  if (!res.ok) throw new ApiError(data.code || "unexpected", res.status, typeof data.detail === "string" ? data.detail : null);
   return data as T;
 }
 

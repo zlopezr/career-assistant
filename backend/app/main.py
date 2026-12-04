@@ -36,7 +36,7 @@ def create_app(db_url: str | None = None) -> FastAPI:
     @app.exception_handler(Exception)
     async def _unexpected(_: Request, exc: Exception):
         log.exception("Unexpected error", exc_info=exc)
-        return JSONResponse(status_code=500, content={"code": "unexpected", "detail": None})
+        return JSONResponse(status_code=500, content={"code": "unexpected", "detail": f"{type(exc).__name__}: {exc}"[:300]})
 
     app.include_router(auth_routes.router)
     app.include_router(app_routes.router)

@@ -34,7 +34,8 @@ PROMPT_VERSION = "2026-12-03.2"
 def read_env_file() -> dict[str, str]:
     values: dict[str, str] = {}
     if ENV_FILE.exists():
-        for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+        # utf-8-sig: a .env saved with Notepad starts with a BOM, which would hide the first key.
+        for line in ENV_FILE.read_text(encoding="utf-8-sig").splitlines():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, _, v = line.partition("=")

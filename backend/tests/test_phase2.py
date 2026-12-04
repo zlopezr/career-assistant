@@ -226,3 +226,27 @@ def test_new_terms_heuristic():
     cv = "built pipelines in databricks with pyspark and power bi"
     assert new_terms("Built pipelines in Databricks with PySpark and Power BI.", cv) == []
     assert new_terms("Built pipelines with dbt and Airflow 2.0 on GCP.", cv) == ["Airflow", "GCP"]  # numbers: new_number check
+
+
+def test_missing_key_is_a_clear_error(signed_in, tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ENV_FILE", tmp_path / ".env")
+    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
+    with pytest.raises(AppError) as e:
+        ai.client()
+    assert e.value.code == "ai_not_configured"
+    # Through the app: a clear code instead of a 500
+    a = new_app(signed_in, language="en")
+    monkeypatch.setattr(applications, "profile_text", lambda *_a: "- profile")
+    r = signed_in.post(f"/api/applications/{a['id']}/analyze")
+    assert r.status_code == 400 and r.json()["code"] == "ai_not_configured"
+    # Saving the key in Settings works right away, without restarting
+    signed_in.put("/api/ai/key", json={"api_key": "sk-ant-api03-abcdefghijklmnopqrstuvwxyz1234"})
+    assert ai.client().api_key.endswith("1234")
+
+
+def test_env_file_with_bom(tmp_path, monkeypatch):
+    env = tmp_path / ".env"
+    env.write_text("ANTHROPIC_API_KEY=sk-ant-api03-from-notepad-5678\n", encoding="utf-8-sig")
+    monkeypatch.setattr(config, "ENV_FILE", env)
+    assert config.anthropic_api_key() == "sk-ant-api03-from-notepad-5678"
