@@ -7,11 +7,13 @@ import AuthScreen from "./pages/AuthScreen";
 import Dashboard from "./pages/Dashboard";
 import ProfilePage from "./pages/ProfilePage";
 import SettingsPage from "./pages/SettingsPage";
-import ComingSoon from "./pages/ComingSoon";
 import NewApplication from "./pages/NewApplication";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import ApplicationDetail from "./pages/ApplicationDetail";
 import ResumePage from "./pages/ResumePage";
+import CoachPage from "./pages/CoachPage";
+import InterviewPage from "./pages/InterviewPage";
+import PracticePage from "./pages/PracticePage";
 import JobSearchPage from "./pages/JobSearchPage";
 
 type Session = {
@@ -77,7 +79,9 @@ export default function App() {
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/applications/:id" element={<ApplicationDetail />} />
           <Route path="/resumes/:id" element={<ResumePage />} />
-          <Route path="/coach" element={<ComingSoon titleKey="nav.coach" textKey="soon.coach" />} />
+          <Route path="/coach" element={<CoachPage />} />
+          <Route path="/applications/:id/interview" element={<InterviewPage />} />
+          <Route path="/practice/:id" element={<PracticePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
