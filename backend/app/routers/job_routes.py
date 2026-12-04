@@ -24,7 +24,7 @@ from ..models import JobLead, User, UserSettings
 
 router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 
-Portal = Literal["linkedin", "indeed", "workana", "other"]
+Portal = Literal["linkedin", "indeed", "workana", "getonboard", "torre", "other"]
 
 
 def _lead_out(lead: JobLead) -> dict:

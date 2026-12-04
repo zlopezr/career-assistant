@@ -10,6 +10,8 @@ const PORTAL_STYLE: Record<Portal, string> = {
   linkedin: "bg-sky-100 text-sky-800",
   indeed: "bg-indigo-100 text-indigo-800",
   workana: "bg-teal-100 text-teal-800",
+  getonboard: "bg-violet-100 text-violet-800",
+  torre: "bg-orange-100 text-orange-800",
   other: "bg-slate-100 text-slate-700",
 };
 
@@ -294,11 +296,13 @@ export default function JobSearchPage() {
         </div>
         <ErrorBox code={searchError} />
         {links && (
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {links.map((l) => (
               <a key={l.portal} href={l.url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-200 p-4 hover:border-brand-400 hover:bg-brand-50">
                 <div className="font-semibold text-brand-700">{t("jobs.open", { portal: t(`jobs.portals.${l.portal}`) })} ↗</div>
                 {l.portal === "workana" && <div className="mt-1 text-xs text-slate-500">{t("jobs.workanaNote")}</div>}
+                {l.portal === "getonboard" && <div className="mt-1 text-xs text-slate-500">{t("jobs.getonboardNote")}</div>}
+                {l.portal === "torre" && <div className="mt-1 text-xs text-slate-500">{t("jobs.torreNote")}</div>}
               </a>
             ))}
           </div>
@@ -334,7 +338,7 @@ export default function JobSearchPage() {
             <label className="label" htmlFor="lp">{t("jobs.portal")}</label>
             <select id="lp" className="input" value={form.portal} onChange={(e) => setForm({ ...form, portal: e.target.value as Portal | "" })}>
               <option value="">—</option>
-              {(["linkedin", "indeed", "workana", "other"] as const).map((p) => <option key={p} value={p}>{t(`jobs.portals.${p}`)}</option>)}
+              {(["linkedin", "indeed", "workana", "getonboard", "torre", "other"] as const).map((p) => <option key={p} value={p}>{t(`jobs.portals.${p}`)}</option>)}
             </select>
           </div>
         </div>

@@ -147,7 +147,7 @@ export type AiStatus = { configured: boolean; key_hint: string | null; model: st
 
 // ---- Job search ----
 
-export type Portal = "linkedin" | "indeed" | "workana" | "other";
+export type Portal = "linkedin" | "indeed" | "workana" | "getonboard" | "torre" | "other";
 export type LeadStatus = "new" | "saved" | "discarded" | "applied";
 export type JobLead = {
   id: number;

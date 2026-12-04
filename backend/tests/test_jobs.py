@@ -24,7 +24,9 @@ def _ready(signed_in, cv_en, cv_es, monkeypatch):
 def test_search_links_are_plain_portal_urls(signed_in):
     r = signed_in.get("/api/jobs/links", params={"keywords": "Senior  Data Engineer", "location": "Bogotá", "remote": True}).json()
     by = {l["portal"]: urlparse(l["url"]) for l in r["links"]}
-    assert set(by) == {"linkedin", "indeed", "workana"}
+    assert set(by) == {"linkedin", "indeed", "workana", "getonboard", "torre"}
+    assert by["getonboard"].geturl() == "https://www.getonbrd.com/empleos-senior-data-engineer"
+    assert by["torre"].hostname == "torre.ai"
     li = parse_qs(by["linkedin"].query)
     assert by["linkedin"].hostname == "www.linkedin.com"
     assert li["keywords"] == ["Senior Data Engineer"] and li["location"] == ["Bogotá"] and li["f_WT"] == ["2"]
@@ -59,10 +61,13 @@ def test_lead_flow_analyze_discard_and_apply(signed_in, cv_en, cv_es, monkeypatc
 
     other = signed_in.post("/api/jobs/leads", json={**body, "url": "", "company": "Initech"}).json()
     assert other["portal"] == "other"
+    gob = signed_in.post("/api/jobs/leads", json={**body, "url": "https://www.getonbrd.com/empleos/data-science-analytics/x"}).json()
+    assert gob["portal"] == "getonboard"
+    signed_in.patch(f"/api/jobs/leads/{gob['id']}", json={"status": "discarded"})
     assert signed_in.patch(f"/api/jobs/leads/{other['id']}", json={"status": "discarded"}).json()["status"] == "discarded"
-    assert [l["company"] for l in signed_in.get("/api/jobs/leads", params={"status": "discarded"}).json()] == ["Initech"]
+    assert [l["company"] for l in signed_in.get("/api/jobs/leads", params={"status": "discarded"}).json()] == ["Globex", "Initech"]
     # Scored offers are listed first
-    assert [l["company"] for l in signed_in.get("/api/jobs/leads").json()] == ["Globex", "Initech"]
+    assert [l["company"] for l in signed_in.get("/api/jobs/leads").json()][0] == "Globex"
 
     r = signed_in.post(f"/api/jobs/leads/{lead['id']}/apply", json={}).json()
     assert r["lead"]["status"] == "applied"

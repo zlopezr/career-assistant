@@ -250,7 +250,7 @@ def install_triggers(engine) -> None:
 
 # ---- Job search: offers found on job portals ---------------------------------------------------
 
-JOB_PORTALS = ("linkedin", "indeed", "workana", "other")
+JOB_PORTALS = ("linkedin", "indeed", "workana", "getonboard", "torre", "other")
 LEAD_STATUSES = ("new", "saved", "discarded", "applied")
 
 

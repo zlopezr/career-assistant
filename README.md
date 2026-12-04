@@ -47,7 +47,7 @@ go over the internet.
   - `app/tailoring.py` ties every tailored sentence to the master paragraph it replaces and checks the
     no-invention rules: skills can only be reordered or dropped, bullets stay in their own job, and new
     numbers or new technical terms are flagged for review before approval.
-  - `app/jobs.py` builds search links for LinkedIn, Indeed and Workana and keeps the offers you paste
+  - `app/jobs.py` builds search links for LinkedIn, Indeed, Workana, Get on Board and Torre and keeps the offers you paste
     (job leads) with their match %. The app never reads the portals by itself: that can break and may
     go against their terms. Turning an offer into an application copies its analysis, so Claude is not
     called twice.

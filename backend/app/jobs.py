@@ -7,6 +7,8 @@ applications.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import datetime, timezone
 from urllib.parse import urlencode, urlparse
 
@@ -29,6 +31,11 @@ INDEED_DOMAINS = {
     "us": "www.indeed.com",
     "uk": "uk.indeed.com",
 }
+
+
+def _slug(text: str) -> str:
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
 
 
 def search_links(keywords: str, location: str = "", remote: bool = False, country: str = "co", recent: bool = True) -> list[dict]:
@@ -61,6 +68,10 @@ def search_links(keywords: str, location: str = "", remote: bool = False, countr
         {"portal": "indeed", "url": f"https://{INDEED_DOMAINS[country]}/jobs?" + urlencode(ind)},
         # Workana is a freelance marketplace: projects are remote, so location does not apply.
         {"portal": "workana", "url": "https://www.workana.com/jobs?" + urlencode({"query": keywords})},
+        # Get on Board (tech jobs in Latin America) has one page per search term: /empleos-<term>.
+        {"portal": "getonboard", "url": f"https://www.getonbrd.com/empleos-{_slug(keywords)}"},
+        # Torre's search page does not take keywords in the link: the user types them there.
+        {"portal": "torre", "url": "https://torre.ai/app/search-job"},
     ]
 
 
@@ -86,8 +97,8 @@ def keyword_suggestions(db: Session, user_id: int) -> dict:
 
 def detect_portal(url: str) -> str:
     host = urlparse(url).hostname or ""
-    for portal in ("linkedin", "indeed", "workana"):
-        if portal in host:
+    for portal, host_part in (("linkedin", "linkedin"), ("indeed", "indeed"), ("workana", "workana"), ("getonboard", "getonbrd"), ("torre", "torre.ai")):
+        if host_part in host:
             return portal
     return "other"
 
