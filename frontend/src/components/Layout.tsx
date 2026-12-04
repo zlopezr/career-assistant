@@ -6,6 +6,7 @@ import { useSession } from "../App";
 const NAV = [
   { to: "/", key: "nav.dashboard", icon: "M3 12l9-9 9 9M5 10v10h14V10" },
   { to: "/profile", key: "nav.profile", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" },
+  { to: "/jobs", key: "nav.jobs", icon: "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5" },
   { to: "/new", key: "nav.newApplication", icon: "M12 5v14M5 12h14" },
   { to: "/applications", key: "nav.applications", icon: "M4 6h16M4 12h16M4 18h10" },
   { to: "/coach", key: "nav.coach", icon: "M4 5h16v10H8l-4 4V5z" },

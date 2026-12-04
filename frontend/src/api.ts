@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(public code: string, public status: number) {
+  constructor(public code: string, public status: number, public detail: string | null = null) {
     super(code);
   }
 }
@@ -18,7 +18,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
     throw new ApiError("network", 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data.code || "unexpected", res.status);
+  if (!res.ok) throw new ApiError(data.code || "unexpected", res.status, typeof data.detail === "string" ? data.detail : null);
   return data as T;
 }
 
@@ -144,3 +144,25 @@ export type ResumeDetail = ResumeSummary & {
   master_id: number;
 };
 export type AiStatus = { configured: boolean; key_hint: string | null; model: string };
+
+// ---- Job search ----
+
+export type Portal = "linkedin" | "indeed" | "workana" | "getonboard" | "torre" | "other";
+export type LeadStatus = "new" | "saved" | "discarded" | "applied";
+export type JobLead = {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  portal: Portal;
+  url: string;
+  description: string;
+  status: LeadStatus;
+  match_score: number | null;
+  analysis: AnalysisData | null;
+  analyzed_at: string | null;
+  application_id: number | null;
+  created_at: string;
+  duplicate?: boolean;
+};
+export type SearchLink = { portal: Portal; url: string };

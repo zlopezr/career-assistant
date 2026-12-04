@@ -14,6 +14,7 @@ import ResumePage from "./pages/ResumePage";
 import CoachPage from "./pages/CoachPage";
 import InterviewPage from "./pages/InterviewPage";
 import PracticePage from "./pages/PracticePage";
+import JobSearchPage from "./pages/JobSearchPage";
 
 type Session = {
   user: User;
@@ -73,6 +74,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/jobs" element={<JobSearchPage />} />
           <Route path="/new" element={<NewApplication />} />
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/applications/:id" element={<ApplicationDetail />} />

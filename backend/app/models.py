@@ -246,3 +246,33 @@ def install_triggers(engine) -> None:
     with engine.begin() as conn:
         for s in stmts:
             conn.execute(text(s))
+
+
+# ---- Job search: offers found on job portals ---------------------------------------------------
+
+JOB_PORTALS = ("linkedin", "indeed", "workana", "getonboard", "torre", "other")
+LEAD_STATUSES = ("new", "saved", "discarded", "applied")
+
+
+class JobLead(Base):
+    """A job offer the user found on a portal and pasted into the app.
+
+    The app never reads job portals by itself: the text and link always come from the user."""
+
+    __tablename__ = "job_leads"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(300))
+    company: Mapped[str] = mapped_column(String(300))
+    location: Mapped[str] = mapped_column(String(300), default="")
+    portal: Mapped[str] = mapped_column(String(20), default="other")
+    url: Mapped[str] = mapped_column(String(2000), default="")
+    description: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), default="new")
+    match_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    analysis: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    prompt_version: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    application_id: Mapped[int | None] = mapped_column(ForeignKey("applications.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
